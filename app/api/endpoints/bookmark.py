@@ -78,7 +78,7 @@ async def get_bookmarks(
         )
 
 
-@router.delete(f"/{bookmark_id}", response_model=StandardResponse)
+@router.delete("/{bookmark_id}", response_model=StandardResponse)
 async def delete_bookmark(
     bookmark_id: UUID,
     current_user: User = Depends(get_current_user),

@@ -4,7 +4,7 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     PROJECT_NAME: str = "Github Bookmark API"
     
-    DATABASE_URL : str = "postgresql://postgres:postgres@localhost:5432/github_bookmark"
+    DATABASE_URL : str = "postgresql://postgres:password@localhost:5432/gitmarkr"
     FRONTEND_URL : str = "http://localhost:5173"
 
     # Authentication
