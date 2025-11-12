@@ -18,6 +18,7 @@ class UserBase(BaseModel):
             raise ValueError("Username must contain only letters and numbers")
         return v
 
+
 class UserCreate(UserBase):
     password: str = Field(..., min_length=8, max_length=100)
 
@@ -41,11 +42,15 @@ class UserLogin(BaseModel):
     email: EmailStr = Field(..., format="email")
     password: str = Field(..., min_length=8, max_length=100)
 
-class UserResponse(BaseModel):
-    id : UUID = Field(..., description="The unique identifier for the user")
-    created_at : datetime = Field(..., description="The date and time the user was created")
+
+class UserResponse(UserBase):
+    id: UUID = Field(..., description="The unique identifier for the user")
+    created_at: datetime = Field(
+        ..., description="The date and time the user was created"
+    )
 
     model_config = ConfigDict(from_attributes=True)
+
 
 class UserUpdate(BaseModel):
     username: Optional[str] = Field(None, min_length=3, max_length=50)
@@ -56,14 +61,14 @@ class UserUpdate(BaseModel):
 
     @field_validator("username")
     @classmethod
-    def validate_username(cls, v : Optional[str]) -> Optional[str]:
+    def validate_username(cls, v: Optional[str]) -> Optional[str]:
         if v is not None and not re.match(r"^[a-zA-Z0-9]+$", v):
             raise ValueError("Username must contain only letters and numbers")
         return v
 
     @field_validator("password")
     @classmethod
-    def validate_password(cls, v : Optional[str]) -> Optional[str]:
+    def validate_password(cls, v: Optional[str]) -> Optional[str]:
         if v is not None and not len(v) >= 8:
             raise ValueError("Password must be at least 8 characters long")
         if v is not None and not re.search(r"[A-Z]", v):
@@ -72,6 +77,8 @@ class UserUpdate(BaseModel):
             raise ValueError("Password must contain at least one lowercase letter")
         if v is not None and not re.search(r"[0-9]", v):
             raise ValueError("Password must contain at least one number")
-        if v is not None and not re.search(r"[!@#$%^&*()_+\-=\[\]{};:'\"\\|,.<>\/?]", v):
+        if v is not None and not re.search(
+            r"[!@#$%^&*()_+\-=\[\]{};:'\"\\|,.<>\/?]", v
+        ):
             raise ValueError("Password must contain at least one special character")
         return v

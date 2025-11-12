@@ -1,7 +1,7 @@
 import uuid 
 from sqlalchemy import Column, String, Boolean, DateTime, func
 from sqlalchemy.dialects.postgresql import UUID
-
+from sqlalchemy.orm import relationship
 from app.core.database import Base
 
 class User(Base):
@@ -12,3 +12,5 @@ class User(Base):
     email = Column(String, unique=True, nullable=False)
     password = Column(String, nullable=False)
     created_at = Column(DateTime, default=func.now())
+
+    bookmarks = relationship("Bookmark", back_populates="user")

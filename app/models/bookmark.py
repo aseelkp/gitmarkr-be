@@ -15,7 +15,7 @@ class Bookmark(Base):
     repo_stars = Column(Integer, nullable=False)
     repo_forks = Column(Integer, nullable=False)
     repo_language = Column(String, nullable=False)
-    ownre_username = Column(String, nullable=False)
+    owner_username = Column(String, nullable=False)
     bookmarked_at = Column(DateTime, default=func.now())
     
 
