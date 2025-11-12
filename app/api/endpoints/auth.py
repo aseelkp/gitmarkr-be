@@ -2,6 +2,7 @@ from app.core.database import get_db
 from fastapi import APIRouter, HTTPException, security
 from fastapi import APIRouter, Depends
 from app.core.deps import get_current_user
+from app.core.security import create_access_token
 from app.models.user import User
 from app.schemas.responses import ErrorDetail, StandardResponse
 from app.schemas.user import UserCreate, UserLogin, UserResponse
@@ -13,13 +14,19 @@ from app.services.auth import auth_service
 router = APIRouter()
 
 
-@router.post("/register", response_model=UserResponse)
+@router.post("/register", response_model=StandardResponse)
 async def register(user: UserCreate, db: Session = Depends(get_db)):
 
     try:
         user = auth_service.register_user(user, db)
 
-        access_token = auth_service.login_user(user, db)
+        access_token = create_access_token(
+            data={
+                "sub": str(user.id),
+                "email": user.email,
+                "username": user.username
+            }
+        )
 
         return StandardResponse(
             success=True,

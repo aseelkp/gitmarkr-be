@@ -20,7 +20,7 @@ async def search_users(
     db: Session = Depends(get_db),
 ):
     try:
-        users = github_service.search_users(query, page, per_page)
+        users = await github_service.search_users(query, page, per_page)
         return StandardResponse(
             success=True, message="Users searched successfully", data=users
         )
@@ -41,7 +41,7 @@ async def search_repositories(
     db: Session = Depends(get_db),
 ):
     try:
-        repositories = github_service.search_repositories(query, page, per_page)
+        repositories = await github_service.search_repositories(query, page, per_page)
         return StandardResponse(
             success=True,
             message="Repositories searched successfully",
