@@ -1,5 +1,6 @@
 
 from multiprocessing import Value
+from uuid import UUID
 from sqlalchemy.orm import Session
 from app.core import security
 from fastapi import Depends, HTTPException, status
@@ -9,7 +10,9 @@ from app.core.database import get_db
 from app.models.user import User
 from app.schemas.user import UserResponse
 
-async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security), db: Session = Depends(get_db)):
+security_scheme = HTTPBearer()
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security_scheme), db: Session = Depends(get_db)):
 
     token = credentials.credentials
     payload = security.verify_token(token)
@@ -21,7 +24,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized")
 
     try:
-        user = db.query(User).filter(User.id == user_id).first()
+        user = db.query(User).filter(User.id == UUID(user_id)).first()
     except(ValueError, TypeError):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid user ID in token")
     
