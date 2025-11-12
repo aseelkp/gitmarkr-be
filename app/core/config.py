@@ -1,4 +1,3 @@
-fromt typing import Optional
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
