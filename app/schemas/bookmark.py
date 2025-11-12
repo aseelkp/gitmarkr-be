@@ -8,10 +8,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 class BookmarkBase(BaseModel):
     repo_name: str = Field(..., min_length=3, max_length=100)
     repo_url: str = Field(..., format="uri")
-    repo_description: str = Field(..., min_length=10, max_length=500)
+    repo_description: str = Field(..., nullable=True, max_length=500)
     repo_stars: int = Field(..., ge=0)
     repo_forks: int = Field(..., ge=0)
-    repo_language: str = Field(..., min_length=3, max_length=50)
+    repo_language: str = Field(..., nullable=True, max_length=50)
     owner_username: str = Field(..., min_length=3, max_length=50)
 
     @field_validator("repo_url")
@@ -67,6 +67,8 @@ class BookmarkCSVRow(BaseModel):
             return f"https://github.com/{self.owner_repo}"
         raise ValueError("Either repo_url or owner_repo must be provided")
 
+class BookmarkUpdate(BookmarkBase):
+    pass
 class BookmarkImportResponse(BaseModel):
     success_count: int = Field(..., description="The number of successfully imported bookmarks")
     failed_count: int = Field(..., description="The number of failed imports")
