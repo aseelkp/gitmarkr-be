@@ -148,4 +148,4 @@ class BookmarkService:
         return success_count, failed_count, errors, imported_bookmarks
 
 
-bookmark_service = BookmarkService()
+bookmark_service = BookmarkService()    
