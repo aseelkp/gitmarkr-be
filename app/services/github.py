@@ -90,6 +90,8 @@ class GithubService:
                     headers={"Accept": "application/vnd.github.v3+json"},
                     timeout=30.0,
                 )
+                response.raise_for_status()
+                return response.json()
             except httpx.HTTPStatusError as e:
                 raise HTTPException(status_code=500, detail=f"GitHub API error: {e}")
             except httpx.RequestError as e:
@@ -123,14 +125,21 @@ class GithubService:
             )
 
     def formate_repository_details(self, repository_details: Dict) -> Dict:
+        # Safely get owner
+        owner = repository_details.get("owner")
+        owner_username = ""
+        if owner and isinstance(owner, dict):
+            owner_username = owner.get("login") or ""
+
+        # ✅ Return fields with correct names matching BookmarkCreate schema
         return {
-            "name": repository_details.get("name"),
-            "url": repository_details.get("html_url"),
-            "description": repository_details.get("description"),
-            "stars": repository_details.get("stargazers_count"),
-            "forks": repository_details.get("forks_count"),
-            "language": repository_details.get("language"),
-            "owner": repository_details.get("owner").get("login"),
+            "repo_name": repository_details.get("name") or "",
+            "repo_url": repository_details.get("html_url") or "",
+            "repo_description": repository_details.get("description") or "",
+            "repo_stars": repository_details.get("stargazers_count", 0),
+            "repo_forks": repository_details.get("forks_count", 0),
+            "repo_language": repository_details.get("language") or "",
+            "owner_username": owner_username,  # ✅ Use the safely computed variable
         }
 
 

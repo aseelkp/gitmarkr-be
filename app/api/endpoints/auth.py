@@ -41,7 +41,7 @@ async def register(user: UserCreate, db: Session = Depends(get_db)):
         return StandardResponse(
             success=False,
             message=e.detail,
-            errors=[ErrorDetail(code=e.status_code, message=e.detail)],
+            errors=[ErrorDetail(code=str(e.status_code) , message=e.detail)],
         )
     except Exception as e:
         return StandardResponse(
@@ -68,7 +68,7 @@ async def login(login_data: UserLogin, db: Session = Depends(get_db)):
         return StandardResponse(
             success=False,
             message=e.detail,
-            errors=[ErrorDetail(code=e.status_code, message=e.detail)],
+            errors=[ErrorDetail(code=str(e.status_code), message=e.detail)],
         )
     except Exception as e:
         return StandardResponse(
@@ -77,7 +77,7 @@ async def login(login_data: UserLogin, db: Session = Depends(get_db)):
             errors=[ErrorDetail(code="internal_server_error", message=str(e))],
         )
 
-@router.post("/me" , response_model=StandardResponse)
+@router.get("/me" , response_model=StandardResponse)
 async def get_current_user_info(current_user: User = Depends(get_current_user)):
     return StandardResponse(
         success=True,

@@ -8,10 +8,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 class BookmarkBase(BaseModel):
     repo_name: str = Field(..., min_length=3, max_length=100)
     repo_url: str = Field(..., format="uri")
-    repo_description: str = Field(..., nullable=True, max_length=500)
+    repo_description: Optional[str] = Field(None, max_length=500)
     repo_stars: int = Field(..., ge=0)
     repo_forks: int = Field(..., ge=0)
-    repo_language: str = Field(..., nullable=True, max_length=50)
+    repo_language: Optional[str] = Field(None, max_length=50)
     owner_username: str = Field(..., min_length=3, max_length=50)
 
     @field_validator("repo_url")

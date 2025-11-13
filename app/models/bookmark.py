@@ -11,10 +11,10 @@ class Bookmark(Base):
     user_id = Column(UUID, ForeignKey("users.id" , ondelete="CASCADE"), nullable=False)
     repo_name = Column(String, nullable=False)
     repo_url = Column(String, nullable=False)
-    repo_description = Column(String, nullable=False)
+    repo_description = Column(String, nullable=True)
     repo_stars = Column(Integer, nullable=False)
     repo_forks = Column(Integer, nullable=False)
-    repo_language = Column(String, nullable=False)
+    repo_language = Column(String, nullable=True)
     owner_username = Column(String, nullable=False)
     bookmarked_at = Column(DateTime, default=func.now())
     

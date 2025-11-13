@@ -40,7 +40,7 @@ async def create_bookmark(
         return StandardResponse(
             success=False,
             message=e.detail,
-            errors=[ErrorDetail(code=e.status_code, message=e.detail)],
+            errors=[ErrorDetail(code=str(e.status_code), message=e.detail)],
         )
     except Exception as e:
         return StandardResponse(
@@ -67,14 +67,14 @@ async def get_bookmarks(
             message="Bookmarks fetched successfully",
             data=[BookmarkResponse.model_validate(bookmark) for bookmark in bookmarks],
             pagination=PaginationInfo(
-                total=total, page=page, per_page=per_page, total_pages=total // per_page
+                total=total, page=page, per_page=per_page, total_pages=total // per_page + 1
             ),
         )
     except HTTPException as e:
         return StandardResponse(
             success=False,
             message=e.detail,
-            errors=[ErrorDetail(code=e.status_code, message=e.detail)],
+            errors=[ErrorDetail(code=str(e.status_code), message=e.detail)],
         )
 
 
@@ -93,7 +93,7 @@ async def delete_bookmark(
         return StandardResponse(
             success=False,
             message=e.detail,
-            errors=[ErrorDetail(code=e.status_code, message=e.detail)],
+            errors=[ErrorDetail(code=str(e.status_code), message=e.detail)],
         )
     except Exception as e:
         return StandardResponse(
@@ -127,7 +127,7 @@ async def delete_bookmarks(
         return StandardResponse(
             success=False,
             message=e.detail,
-            errors=[ErrorDetail(code=e.status_code, message=e.detail)],
+            errors=[ErrorDetail(code=str(e.status_code), message=e.detail)],
         )
     except Exception as e:
         return StandardResponse(
@@ -160,9 +160,12 @@ async def import_bookmarks_from_csv(
                 status_code=400, detail="No data found in the CSV file."
             )
 
-        success_count, failed_count, errors, imported_bookmarks = (
-            bookmark_service.import_bookmarks_from_csv(current_user.id, rows, db)
-        )
+        (
+            success_count,
+            failed_count,
+            errors,
+            imported_bookmarks,
+        ) = await bookmark_service.import_bookmarks_from_csv(current_user.id, rows, db)
         return StandardResponse(
             success=True,
             message="Bookmarks imported successfully",
@@ -180,11 +183,31 @@ async def import_bookmarks_from_csv(
         return StandardResponse(
             success=False,
             message=e.detail,
-            errors=[ErrorDetail(code=e.status_code, message=e.detail)],
+            errors=[ErrorDetail(code=str(e.status_code), message=e.detail)],
         )
     except Exception as e:
         return StandardResponse(
             success=False,
             message="An error occurred",
             errors=[ErrorDetail(code="internal_server_error", message=str(e))],
+        )
+
+
+@router.get("/analytics", response_model=StandardResponse)
+async def get_bookmark_analytics(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        analytics = bookmark_service.get_bookmark_analytics(current_user.id, db)
+        return StandardResponse(
+            success=True,
+            message="Bookmark analytics fetched successfully",
+            data=analytics,
+        )
+    except HTTPException as e:
+        return StandardResponse(
+            success=False,
+            message=e.detail,
+            errors=[ErrorDetail(code=str(e.status_code), message=e.detail)],
         )

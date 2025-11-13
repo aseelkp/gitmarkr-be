@@ -1,7 +1,7 @@
 from typing import List
 from uuid import UUID
 from fastapi import HTTPException, UploadFile
-from sqlalchemy import and_
+from sqlalchemy import and_, func
 from sqlalchemy.orm import Session
 from app.models import bookmark
 from app.models.bookmark import Bookmark
@@ -147,5 +147,40 @@ class BookmarkService:
 
         return success_count, failed_count, errors, imported_bookmarks
 
+    def get_bookmark_analytics(self, user_id: UUID, db: Session):
 
-bookmark_service = BookmarkService()    
+        results = (
+            db.query(
+                func.date(Bookmark.bookmarked_at).label("date"),
+                func.count(Bookmark.id).label("count"),
+            )
+            .filter(Bookmark.user_id == user_id)
+            .group_by(func.date(Bookmark.bookmarked_at))
+            .order_by(func.date(Bookmark.bookmarked_at).desc())
+            .all()
+        )
+
+        return [
+            {
+                "date": result.date,
+                "count": result.count,
+            }
+            for result in results
+        ]
+
+
+    def get_bookmarks_by_urls(
+        self, user_id: UUID, repo_urls: list[str], db: Session
+    ) -> dict[str, str]:
+        if not repo_urls:
+            return {}
+
+        bookmarks = (
+            db.query(Bookmark.repo_url, Bookmark.id)
+            .filter(and_(Bookmark.user_id == user_id, Bookmark.repo_url.in_(repo_urls)))
+            .all()
+        )
+        return {url: str(bookmark_id) for url, bookmark_id in bookmarks}
+
+
+bookmark_service = BookmarkService()
